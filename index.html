@@ -1,0 +1,662 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>i-con — Mascot App Icon Studio</title>
+    <style>
+      :root {
+        --ui-bg: #0d1117;
+        --ui-card: #161b22;
+        --ui-border: #30363d;
+        --ui-text: #f0f6fc;
+        --ui-muted: #8b949e;
+        --ui-accent: #39d353;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font-family: system-ui, -apple-system, sans-serif;
+        background: var(--ui-bg);
+        color: var(--ui-text);
+        padding: 16px;
+        line-height: 1.45;
+      }
+      .wrap {
+        max-width: 520px;
+        margin: 0 auto;
+        display: grid;
+        gap: 14px;
+      }
+      header {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+      }
+      h1 {
+        margin: 0;
+        font-size: 1.4rem;
+        letter-spacing: -0.02em;
+      }
+      .tag {
+        font-size: 0.78rem;
+        color: var(--ui-accent);
+        font-weight: 600;
+      }
+      .card {
+        background: var(--ui-card);
+        border: 1px solid var(--ui-border);
+        border-radius: 16px;
+        padding: 14px;
+      }
+      .preview-box {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+      }
+      canvas {
+        width: 240px;
+        height: 240px;
+        border-radius: 44px;
+        background: #000;
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+      }
+      canvas.full-bleed {
+        border-radius: 12px;
+      }
+      .contrast-pill {
+        font-size: 0.78rem;
+        font-weight: 700;
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: #21262d;
+        border: 1px solid var(--ui-border);
+      }
+      .contrast-pill.ok {
+        color: #39d353;
+        border-color: #238636;
+      }
+      .contrast-pill.warn {
+        color: #d29922;
+        border-color: #9e6a03;
+      }
+      .contrast-pill.bad {
+        color: #f85149;
+        border-color: #da3633;
+      }
+      label {
+        display: block;
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: var(--ui-muted);
+        margin-bottom: 6px;
+      }
+      select,
+      button {
+        width: 100%;
+        font: inherit;
+        border-radius: 10px;
+        border: 1px solid var(--ui-border);
+        padding: 10px 12px;
+        background: #0d1117;
+        color: var(--ui-text);
+      }
+      .row-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+      .row-3 {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+      }
+      .color-field {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      input[type="color"] {
+        width: 100%;
+        height: 40px;
+        border: 1px solid var(--ui-border);
+        border-radius: 10px;
+        background: #0d1117;
+        padding: 2px;
+        cursor: pointer;
+      }
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 8px;
+      }
+      .chip {
+        width: auto;
+        font-size: 0.76rem;
+        padding: 6px 10px;
+        border-radius: 999px;
+        background: #21262d;
+        border: 1px solid var(--ui-border);
+        color: var(--ui-text);
+        cursor: pointer;
+      }
+      .chip.active {
+        border-color: var(--ui-accent);
+        color: var(--ui-accent);
+      }
+      button.primary {
+        background: #238636;
+        border-color: #2ea043;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      button.secondary {
+        background: #21262d;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .toggle-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 0.85rem;
+        color: var(--ui-muted);
+      }
+      .save-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        margin-top: 8px;
+      }
+      .save-item {
+        text-align: center;
+        font-size: 0.75rem;
+        color: var(--ui-muted);
+      }
+      .save-item img {
+        width: 100%;
+        max-width: 150px;
+        border-radius: 16px;
+        border: 1px solid var(--ui-border);
+        margin-bottom: 4px;
+        display: block;
+        margin-left: auto;
+        margin-right: auto;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <h1>i-con</h1>
+        <span class="tag">3-Color Mascot Studio</span>
+      </header>
+
+      <div class="card preview-box">
+        <canvas id="canvas" width="512" height="512"></canvas>
+        <div id="contrastBadge" class="contrast-pill ok">Contrast: --</div>
+      </div>
+
+      <div class="card">
+        <label for="animalSelect">Animal Mascot</label>
+        <select id="animalSelect">
+          <option value="owl">Owl — Wisdom & Focus</option>
+          <option value="octopus">Octopus — Multitasking</option>
+          <option value="crow">Crow — Problem Solving</option>
+          <option value="fox">Fox — Clever & Agile</option>
+          <option value="bee">Bee — Productive</option>
+          <option value="dolphin">Dolphin — Smart & Swift</option>
+          <option value="ant">Ant — Systematic</option>
+          <option value="cat">Cat — Curious</option>
+          <option value="bear">Bear — Steady</option>
+        </select>
+
+        <div class="toggle-row" style="margin-top: 10px">
+          <span>Rounded corners preview</span>
+          <input id="roundToggle" type="checkbox" checked />
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="row-2" style="align-items: center; margin-bottom: 8px">
+          <label style="margin: 0">3-Color Semantic Palette</label>
+          <button id="shuffleBtn" class="secondary" type="button" style="padding: 6px 10px; font-size: 0.8rem">
+            Shuffle Arrangement
+          </button>
+        </div>
+
+        <div class="row-3">
+          <div class="color-field">
+            <label for="bgColor">BG</label>
+            <input id="bgColor" type="color" value="#0d1117" />
+          </div>
+          <div class="color-field">
+            <label for="primaryColor">Primary</label>
+            <input id="primaryColor" type="color" value="#f0f6fc" />
+          </div>
+          <div class="color-field">
+            <label for="accentColor">Accent</label>
+            <input id="accentColor" type="color" value="#39d353" />
+          </div>
+        </div>
+
+        <div id="paletteChips" class="chips"></div>
+      </div>
+
+      <div class="card">
+        <label>Export Real PNGs</label>
+        <div class="row-2" style="margin-bottom: 8px">
+          <button id="dl192" class="primary" type="button">Download 192×192</button>
+          <button id="dl512" class="primary" type="button">Download 512×512</button>
+        </div>
+        <button id="shareBtn" class="secondary" type="button">Share / Save (Mobile)</button>
+        <p style="font-size: 0.78rem; color: var(--ui-muted); margin: 10px 0 4px">
+          Long-press an image below → <strong>Download image</strong> if Chrome blocks the button:
+        </p>
+        <div class="save-grid">
+          <div class="save-item">
+            <img id="img192" alt="icon-192.png" />
+            <span>icon-192.png</span>
+          </div>
+          <div class="save-item">
+            <img id="img512" alt="icon-512.png" />
+            <span>icon-512.png</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const PALETTES = [
+        { name: "GitHub Commit", bg: "#0d1117", primary: "#f0f6fc", accent: "#39d353" },
+        { name: "GitHub Light", bg: "#f6f8fa", primary: "#1f2328", accent: "#1a7f37" },
+        { name: "Emerald Slate", bg: "#0f172a", primary: "#f8fafc", accent: "#10b981" },
+        { name: "Matcha Cream", bg: "#f4f7f2", primary: "#1b3a2b", accent: "#52b788" },
+        { name: "Sage Dark", bg: "#121f1a", primary: "#eef5f0", accent: "#74c69d" },
+        { name: "Forest Mint", bg: "#0b241c", primary: "#ecfdf5", accent: "#34d399" },
+        { name: "Nord Aurora", bg: "#2e3440", primary: "#eceff4", accent: "#a3be8c" },
+        { name: "VS Code Dark", bg: "#1e1e1e", primary: "#f3f4f6", accent: "#38bdf8" },
+      ];
+
+      const canvas = document.getElementById("canvas");
+      const ctx = canvas.getContext("2d");
+      const animalSelect = document.getElementById("animalSelect");
+      const bgInput = document.getElementById("bgColor");
+      const primaryInput = document.getElementById("primaryColor");
+      const accentInput = document.getElementById("accentColor");
+      const roundToggle = document.getElementById("roundToggle");
+      const contrastBadge = document.getElementById("contrastBadge");
+      const img192 = document.getElementById("img192");
+      const img512 = document.getElementById("img512");
+
+      let permIndex = 0;
+
+      function hexToRgb(hex) {
+        const clean = hex.replace("#", "");
+        const num = parseInt(clean, 16);
+        return [(num >> 16) & 255, (num >> 8) & 255, num & 255];
+      }
+
+      function luminance(hex) {
+        const [r, g, b] = hexToRgb(hex).map((v) => {
+          const s = v / 255;
+          return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+        });
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      }
+
+      function contrastRatio(a, b) {
+        const l1 = luminance(a);
+        const l2 = luminance(b);
+        return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+      }
+
+      function updateContrast() {
+        const r = contrastRatio(bgInput.value, primaryInput.value);
+        const label = r.toFixed(1) + ":1";
+        contrastBadge.className = "contrast-pill";
+        if (r >= 7) {
+          contrastBadge.classList.add("ok");
+          contrastBadge.textContent = `Contrast AAA (${label})`;
+        } else if (r >= 4.5) {
+          contrastBadge.classList.add("ok");
+          contrastBadge.textContent = `Contrast AA (${label})`;
+        } else if (r >= 3) {
+          contrastBadge.classList.add("warn");
+          contrastBadge.textContent = `UI Only (${label}) — try Shuffle`;
+        } else {
+          contrastBadge.classList.add("bad");
+          contrastBadge.textContent = `Low (${label}) — tap Shuffle`;
+        }
+      }
+
+      function roundRect(c, x, y, w, h, r) {
+        c.beginPath();
+        c.roundRect(x, y, w, h, r);
+        c.fill();
+      }
+
+      function circle(c, x, y, r, color) {
+        c.fillStyle = color;
+        c.beginPath();
+        c.arc(x, y, r, 0, Math.PI * 2);
+        c.fill();
+      }
+
+      function ellipse(c, x, y, rx, ry, color, rot = 0) {
+        c.save();
+        c.translate(x, y);
+        c.rotate(rot);
+        c.fillStyle = color;
+        c.beginPath();
+        c.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+        c.fill();
+        c.restore();
+      }
+
+      function drawEyes(c, lx, rx, y, r, bg, primary, accent) {
+        // Soft glossy bubbly eyes
+        circle(c, lx, y, r, bg);
+        circle(c, rx, y, r, bg);
+        circle(c, lx - r * 0.28, y - r * 0.28, r * 0.34, primary);
+        circle(c, rx - r * 0.28, y - r * 0.28, r * 0.34, primary);
+        // Subtle blush cheeks
+        ellipse(c, lx - r * 1.15, y + r * 0.95, r * 0.72, r * 0.42, accent);
+        ellipse(c, rx + r * 1.15, y + r * 0.95, r * 0.72, r * 0.42, accent);
+      }
+
+      function drawMascot(c, size, animal, bg, primary, accent, rounded) {
+        c.save();
+        c.clearRect(0, 0, size, size);
+
+        if (rounded) {
+          c.beginPath();
+          c.roundRect(0, 0, size, size, size * 0.22);
+          c.clip();
+        }
+
+        // Background
+        c.fillStyle = bg;
+        c.fillRect(0, 0, size, size);
+
+        // Scale to 512 design space
+        const s = size / 512;
+        c.scale(s, s);
+
+        // Plush peeking bust helper
+        const body = () => {
+          ellipse(c, 256, 470, 178, 130, primary);
+        };
+
+        if (animal === "owl") {
+          body();
+          // Plump ear tufts
+          ellipse(c, 156, 172, 42, 62, primary, -0.35);
+          ellipse(c, 356, 172, 42, 62, primary, 0.35);
+          ellipse(c, 162, 176, 22, 36, accent, -0.35);
+          ellipse(c, 350, 176, 22, 36, accent, 0.35);
+          // Bubbly head
+          ellipse(c, 256, 290, 152, 134, primary);
+          // Face disc
+          circle(c, 198, 286, 56, accent);
+          circle(c, 314, 286, 56, accent);
+          circle(c, 198, 286, 44, primary);
+          circle(c, 314, 286, 44, primary);
+          // Eyes
+          circle(c, 198, 286, 24, bg);
+          circle(c, 314, 286, 24, bg);
+          circle(c, 190, 278, 8, primary);
+          circle(c, 306, 278, 8, primary);
+          // Cute rounded beak
+          ellipse(c, 256, 326, 22, 26, accent);
+        } else if (animal === "octopus") {
+          // Rounded peeking tentacles
+          const tentacles = [110, 185, 256, 327, 402];
+          tentacles.forEach((x, i) => {
+            const h = i % 2 === 0 ? 458 : 440;
+            circle(c, x, h, 42, primary);
+            circle(c, x, h + 14, 16, accent);
+          });
+          // Bubbly dome head
+          ellipse(c, 256, 284, 154, 146, primary);
+          // Head spots
+          circle(c, 174, 206, 20, accent);
+          circle(c, 338, 212, 14, accent);
+          circle(c, 316, 174, 10, accent);
+          drawEyes(c, 198, 306, 302, 22, bg, primary, accent);
+          // Tiny smile
+          c.strokeStyle = bg;
+          c.lineWidth = 10;
+          c.lineCap = "round";
+          c.beginPath();
+          c.arc(256, 314, 18, 0.2, Math.PI - 0.2);
+          c.stroke();
+        } else if (animal === "crow") {
+          body();
+          // Soft crest feather
+          ellipse(c, 216, 156, 26, 42, primary, -0.45);
+          ellipse(c, 252, 146, 26, 46, primary, -0.1);
+          // Head
+          ellipse(c, 256, 286, 148, 136, primary);
+          // Accent collar tuft
+          ellipse(c, 256, 408, 108, 44, accent);
+          drawEyes(c, 198, 314, 274, 20, bg, primary, accent);
+          // Rounded stout beak
+          ellipse(c, 256, 326, 42, 26, accent);
+          ellipse(c, 256, 320, 32, 16, accent);
+        } else if (animal === "fox") {
+          body();
+          // Tall plush ears
+          ellipse(c, 148, 180, 48, 86, primary, -0.32);
+          ellipse(c, 364, 180, 48, 86, primary, 0.32);
+          ellipse(c, 152, 188, 24, 52, accent, -0.32);
+          ellipse(c, 360, 188, 24, 52, accent, 0.32);
+          // Chubby cheek head
+          ellipse(c, 256, 300, 164, 128, primary);
+          // Plush muzzle patch
+          ellipse(c, 256, 354, 102, 68, accent);
+          drawEyes(c, 192, 320, 286, 20, bg, primary, accent);
+          // Soft nose button
+          ellipse(c, 256, 338, 18, 13, bg);
+        } else if (animal === "bee") {
+          // Bubbly translucent-style wings
+          ellipse(c, 118, 278, 62, 46, accent, -0.35);
+          ellipse(c, 394, 278, 62, 46, accent, 0.35);
+          body();
+          // Striped tummy
+          roundRect(c, 120, 422, 272, 28, 14);
+          c.fillStyle = accent;
+          roundRect(c, 120, 422, 272, 28, 14);
+          // Antennae
+          c.strokeStyle = primary;
+          c.lineWidth = 14;
+          c.lineCap = "round";
+          c.beginPath();
+          c.moveTo(214, 180);
+          c.quadraticCurveTo(188, 120, 162, 124);
+          c.moveTo(298, 180);
+          c.quadraticCurveTo(324, 120, 350, 124);
+          c.stroke();
+          circle(c, 160, 124, 18, accent);
+          circle(c, 352, 124, 18, accent);
+          // Head
+          ellipse(c, 256, 294, 150, 128, primary);
+          drawEyes(c, 196, 316, 288, 22, bg, primary, accent);
+        } else if (animal === "dolphin") {
+          // Cute side flippers
+          ellipse(c, 112, 396, 48, 26, primary, -0.5);
+          ellipse(c, 400, 396, 48, 26, primary, 0.5);
+          body();
+          // Round bulbous head
+          ellipse(c, 256, 286, 150, 140, primary);
+          // Soft forehead shine
+          ellipse(c, 256, 210, 74, 34, accent);
+          drawEyes(c, 196, 316, 296, 20, bg, primary, accent);
+          // Cute rounded snout
+          ellipse(c, 256, 348, 56, 30, accent);
+        } else if (animal === "ant") {
+          body();
+          // Bouncy antennae
+          c.strokeStyle = accent;
+          c.lineWidth = 12;
+          c.lineCap = "round";
+          c.beginPath();
+          c.moveTo(210, 182);
+          c.quadraticCurveTo(174, 124, 142, 140);
+          c.moveTo(302, 182);
+          c.quadraticCurveTo(338, 124, 370, 140);
+          c.stroke();
+          circle(c, 140, 140, 16, primary);
+          circle(c, 372, 140, 16, primary);
+          // Rounded head
+          ellipse(c, 256, 294, 152, 130, primary);
+          // Collar badge
+          circle(c, 256, 418, 28, accent);
+          drawEyes(c, 194, 318, 288, 22, bg, primary, accent);
+        } else if (animal === "cat") {
+          body();
+          // Soft rounded triangle ears
+          ellipse(c, 148, 182, 48, 72, primary, -0.35);
+          ellipse(c, 364, 182, 48, 72, primary, 0.35);
+          ellipse(c, 152, 190, 24, 42, accent, -0.35);
+          ellipse(c, 360, 190, 24, 42, accent, 0.35);
+          // Plush wide head
+          ellipse(c, 256, 300, 162, 132, primary);
+          // Forehead stripes
+          roundRect(c, 244, 182, 24, 36, 12);
+          c.fillStyle = accent;
+          roundRect(c, 244, 182, 24, 36, 12);
+          drawEyes(c, 192, 320, 292, 21, bg, primary, accent);
+          ellipse(c, 256, 326, 16, 12, bg);
+        } else {
+          // bear
+          body();
+          // Plush round ears
+          circle(c, 140, 190, 56, primary);
+          circle(c, 372, 190, 56, primary);
+          circle(c, 140, 190, 30, accent);
+          circle(c, 372, 190, 30, accent);
+          // Head
+          ellipse(c, 256, 296, 160, 138, primary);
+          // Snout patch
+          ellipse(c, 256, 342, 68, 50, accent);
+          drawEyes(c, 190, 322, 276, 20, bg, primary, accent);
+          ellipse(c, 256, 326, 18, 13, bg);
+        }
+
+        c.restore();
+      }
+
+      function renderToDataUrl(size) {
+        const off = document.createElement("canvas");
+        off.width = size;
+        off.height = size;
+        drawMascot(
+          off.getContext("2d"),
+          size,
+          animalSelect.value,
+          bgInput.value,
+          primaryInput.value,
+          accentInput.value,
+          false
+        );
+        return off.toDataURL("image/png");
+      }
+
+      function render() {
+        const rounded = roundToggle.checked;
+        canvas.classList.toggle("full-bleed", !rounded);
+        drawMascot(
+          ctx,
+          512,
+          animalSelect.value,
+          bgInput.value,
+          primaryInput.value,
+          accentInput.value,
+          rounded
+        );
+        img192.src = renderToDataUrl(192);
+        img512.src = renderToDataUrl(512);
+        updateContrast();
+      }
+
+      function downloadPng(size) {
+        const url = renderToDataUrl(size);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `icon-${size}.png`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      }
+
+      function renderChips() {
+        const box = document.getElementById("paletteChips");
+        box.innerHTML = "";
+        PALETTES.forEach((p, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "chip" + (idx === 0 ? " active" : "");
+          btn.textContent = p.name;
+          btn.addEventListener("click", () => {
+            document.querySelectorAll(".chip").forEach((c) => c.classList.remove("active"));
+            btn.classList.add("active");
+            bgInput.value = p.bg;
+            primaryInput.value = p.primary;
+            accentInput.value = p.accent;
+            permIndex = 0;
+            render();
+          });
+                    box.appendChild(btn);
+        });
+      }
+
+      document.getElementById("shuffleBtn").addEventListener("click", () => {
+        const base = [bgInput.value, primaryInput.value, accentInput.value];
+        const perms = [
+          [0, 1, 2],
+          [1, 0, 2],
+          [2, 0, 1],
+          [2, 1, 0],
+          [1, 2, 0],
+          [0, 2, 1],
+        ];
+        permIndex = (permIndex + 1) % perms.length;
+        const [b, p, a] = perms[permIndex];
+        bgInput.value = base[b];
+        primaryInput.value = base[p];
+        accentInput.value = base[a];
+        render();
+      });
+
+      document.getElementById("dl192").addEventListener("click", () => downloadPng(192));
+      document.getElementById("dl512").addEventListener("click", () => downloadPng(512));
+
+      document.getElementById("shareBtn").addEventListener("click", async () => {
+        try {
+          const res = await fetch(renderToDataUrl(512));
+          const blob = await res.blob();
+          const file = new File([blob], "icon-512.png", { type: "image/png" });
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({ files: [file], title: "i-con 512x512" });
+          } else {
+            downloadPng(512);
+          }
+        } catch {
+          downloadPng(512);
+        }
+      });
+
+      [animalSelect, bgInput, primaryInput, accentInput, roundToggle].forEach((el) =>
+        el.addEventListener("input", render)
+      );
+
+      renderChips();
+      render();
+    </script>
+  </body>
+</html>
