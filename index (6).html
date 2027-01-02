@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0d1117"><title>i-con — Mascot App Icon Studio</title>
+<style>
+:root{--bg:#0d1117;--card:#161b22;--line:#30363d;--text:#f0f6fc;--muted:#8b949e;--accent:#39d353}
+*{box-sizing:border-box}body{margin:0;padding:16px;background:var(--bg);color:var(--text);font:16px/1.45 system-ui,sans-serif}
+.wrap{max-width:520px;margin:auto;display:grid;gap:14px}header{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+h1{font-size:1.4rem;margin:0}.tag{font-size:.78rem;color:var(--accent);font-weight:650}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}.preview{display:grid;justify-items:center;gap:10px}
+canvas{width:min(240px,70vw);height:min(240px,70vw);border-radius:42px;background:#000;box-shadow:0 12px 32px #0006}canvas.square{border-radius:10px}
+label{display:block;font-size:.8rem;font-weight:650;color:var(--muted);margin-bottom:6px}
+select,button{width:100%;font:inherit;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#0d1117;color:var(--text)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+input[type=color]{width:100%;height:40px;border:1px solid var(--line);border-radius:10px;background:#0d1117}
+.toggle{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:.85rem;margin-top:10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.chip{width:auto;padding:6px 10px;font-size:.76rem;background:#21262d}.chip.active{border-color:var(--accent);color:var(--accent)}
+.primary{background:#238636;border-color:#2ea043;font-weight:700}.secondary{background:#21262d;font-weight:600}
+.badge{font-size:.78rem;font-weight:700;padding:4px 10px;border:1px solid var(--line);border-radius:99px;background:#21262d}.ok{color:#39d353}.warn{color:#d29922}.bad{color:#f85149}
+.save{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}.save div{text-align:center;font-size:.75rem;color:var(--muted)}
+.save img{width:100%;max-width:150px;display:block;margin:0 auto 4px;border:1px solid var(--line);border-radius:16px}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+</style></head><body><main class="wrap">
+<header><h1>i-con</h1><span class="tag">3-Color Mascot Studio</span></header>
+<section class="card preview"><canvas id="canvas" width="512" height="512" aria-label="Mascot preview"></canvas><div id="contrast" class="badge ok">Contrast: --</div></section>
+<section class="card"><label for="animal">Animal Mascot</label><select id="animal">
+<option value="owl">Owl — Wisdom &amp; Focus</option><option value="octopus">Octopus — Multitasking</option><option value="crow">Crow — Problem Solving</option><option value="fox">Fox — Clever &amp; Agile</option><option value="bee">Bee — Productive</option><option value="dolphin">Dolphin — Smart &amp; Swift</option><option value="ant">Ant — Systematic</option><option value="cat">Cat — Curious</option><option value="bear">Bear — Steady</option></select>
+<div class="toggle"><span>Rounded corners preview</span><input id="rounded" type="checkbox" checked></div></section>
+<section class="card"><div class="grid2" style="align-items:center;margin-bottom:8px"><label style="margin:0">3-Color Semantic Palette</label><button id="shuffle" class="secondary" type="button">Shuffle Arrangement</button></div>
+<div class="grid3"><div><label for="bg">BG</label><input id="bg" type="color" value="#0d1117"></div><div><label for="primary">Primary</label><input id="primary" type="color" value="#f0f6fc"></div><div><label for="accent">Accent</label><input id="accent" type="color" value="#39d353"></div></div><div id="chips" class="chips"></div></section>
+<section class="card"><label>Export Real PNGs</label><div class="grid2"><button id="d192" class="primary" type="button">Download 192×192</button><button id="d512" class="primary" type="button">Download 512×512</button></div>
+<button id="share" class="secondary" type="button" style="margin-top:8px">Share / Save (Mobile)</button><p style="font-size:.78rem;color:var(--muted)">Long-press an image below to download if your browser blocks the button.</p>
+<div class="save"><div><img id="img192" alt="192 pixel PNG preview">icon-192.png</div><div><img id="img512" alt="512 pixel PNG preview">icon-512.png</div></div></section></main>
+<script>
+const palettes=[["GitHub Commit","#0d1117","#f0f6fc","#39d353"],["GitHub Light","#f6f8fa","#1f2328","#1a7f37"],["Emerald Slate","#0f172a","#f8fafc","#10b981"],["Matcha Cream","#f4f7f2","#1b3a2b","#52b788"],["Sage Dark","#121f1a","#eef5f0","#74c69d"],["Forest Mint","#0b241c","#ecfdf5","#34d399"],["Nord Aurora","#2e3440","#eceff4","#a3be8c"],["VS Code Dark","#1e1e1e","#f3f4f6","#38bdf8"]];
+const $=id=>document.getElementById(id),cv=$("canvas"),ctx=cv.getContext("2d"),animal=$("animal"),bg=$("bg"),primary=$("primary"),accent=$("accent"),rounded=$("rounded");let shuffleIndex=0;
+function circle(c,x,y,r,col){c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill()}
+function oval(c,x,y,rx,ry,col,rot=0){c.save();c.translate(x,y);c.rotate(rot);c.fillStyle=col;c.beginPath();c.ellipse(0,0,rx,ry,0,0,Math.PI*2);c.fill();c.restore()}
+function shape(c,pts,col){c.beginPath();pts.forEach((p,i)=>i?c.lineTo(...p):c.moveTo(...p));c.closePath();c.fillStyle=col;c.fill()}
+function eyes(c,x,y,gap,r,dark,shine){circle(c,x-gap/2,y,r,dark);circle(c,x+gap/2,y,r,dark);circle(c,x-gap/2-r*.25,y-r*.27,r*.22,shine);circle(c,x+gap/2-r*.25,y-r*.27,r*.22,shine)}
+function arm(c,start,a,b,end,col,w){c.beginPath();c.moveTo(...start);c.bezierCurveTo(...a,...b,...end);c.strokeStyle=col;c.lineWidth=w;c.lineCap="round";c.stroke()}
+function mascot(c,n,type,B,P,A,round){c.save();c.clearRect(0,0,n,n);if(round){c.beginPath();c.roundRect(0,0,n,n,n*.2);c.clip()}c.fillStyle=B;c.fillRect(0,0,n,n);c.scale(n/512,n/512);
+if(type==="octopus"){
+arm(c,[230,330],[155,280,88,190],[72,145,65,110], [65,110],P,43);
+arm(c,[240,345],[185,370,125,390],[83,440,90,462],[90,462],P,43);
+arm(c,[272,345],[330,370,390,390],[430,440,420,462],[420,462],P,43);
+arm(c,[282,325],[365,280,420,205],[445,145,447,110],[447,110],P,43);
+arm(c,[256,350],[245,405,256,450],[278,470,280,490],[280,490],P,40);
+[[91,184],[110,415],[396,415],[417,183],[260,444]].forEach(([x,y])=>{circle(c,x,y,7,A);circle(c,x+15,y+12,5,A)});
+oval(c,256,260,130,123,P);eyes(c,256,270,94,17,B,A);
+}else if(type==="owl"){
+shape(c,[[128,260],[148,120],[224,190],[288,190],[364,120],[384,260],[378,355],[330,414],[256,432],[182,414],[134,355]],P);
+oval(c,198,290,51,65,A);oval(c,314,290,51,65,A);eyes(c,256,280,116,17,B,A);
+}else if(type==="crow"){
+oval(c,256,292,150,145,P);shape(c,[[260,300],[380,322],[322,365],[260,344]],A);eyes(c,256,276,110,18,B,A);
+}else if(type==="fox"){
+shape(c,[[112,250],[132,100],[236,180],[276,180],[380,100],[400,250],[390,340],[340,405],[256,425],[172,405],[122,340]],P);
+shape(c,[[145,325],[190,370],[256,385],[322,370],[367,325],[340,405],[256,425],[172,405]],A);eyes(c,256,280,112,18,B,A);
+}else if(type==="bee"){
+oval(c,145,265,72,42,A,-.5);oval(c,367,265,72,42,A,.5);oval(c,256,300,120,145,P);
+c.fillStyle=A;c.fillRect(150,340,212,22);c.fillRect(160,390,192,22);eyes(c,256,260,92,17,B,A);
+}else if(type==="dolphin"){
+shape(c,[[90,300],[130,220],[205,170],[300,165],[375,205],[425,270],[402,330],[345,375],[260,390],[180,365]],P);
+shape(c,[[300,190],[355,112],[415,120],[378,165],[355,218]],A);shape(c,[[240,360],[260,425],[320,438],[300,390]],A);eyes(c,255,260,78,16,B,A);
+}else if(type==="ant"){
+oval(c,256,190,70,55,A);oval(c,256,310,82,76,P);oval(c,256,430,112,84,P);
+arm(c,[220,155],[180,90,145,100],[135,135,135,135],P,13);arm(c,[292,155],[332,90,367,100],[377,135,377,135],P,13);circle(c,135,135,13,A);circle(c,377,135,13,A);eyes(c,256,300,60,14,B,A);
+}else if(type==="cat"){
+shape(c,[[112,250],[132,105],[235,185],[277,185],[380,105],[400,250],[390,350],[340,410],[256,425],[172,410],[122,350]],P);eyes(c,256,280,112,18,B,A);
+}else{
+circle(c,150,190,58,P);circle(c,362,190,58,P);circle(c,150,190,28,A);circle(c,362,190,28,A);oval(c,256,295,155,145,P);eyes(c,256,278,108,18,B,A);
+}c.restore()}
+function data(size){let c=document.createElement("canvas");c.width=c.height=size;mascot(c.getContext("2d"),size,animal.value,bg.value,primary.value,accent.value,false);return c.toDataURL("image/png")}
+function render(){cv.classList.toggle("square",!rounded.checked);mascot(ctx,512,animal.value,bg.value,primary.value,accent.value,rounded.checked);$("img192").src=data(192);$("img512").src=data(512);let l=h=>{let a=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=.03928?v/12.92:((v+.055)/1.055)**2.4);return .2126*a[0]+.7152*a[1]+.0722*a[2]},x=l(bg.value),y=l(primary.value),r=(Math.max(x,y)+.05)/(Math.min(x,y)+.05),b=$("contrast");b.className="badge "+(r>=4.5?"ok":r>=3?"warn":"bad");b.textContent=`Contrast ${r>=7?"AAA":r>=4.5?"AA":r>=3?"UI only":"Low"} (${r.toFixed(1)}:1)`}
+function download(n){let a=document.createElement("a");a.href=data(n);a.download=`icon-${n}.png`;a.click()}
+palettes.forEach((p,i)=>{let b=document.createElement("button");b.type="button";b.className="chip"+(!i?" active":"");b.textContent=p[0];b.onclick=()=>{document.querySelectorAll(".chip").forEach(x=>x.classList.remove("active"));b.classList.add("active");[bg.value,primary.value,accent.value]=p.slice(1);render()};$("chips").appendChild(b)});
+$("shuffle").onclick=()=>{let a=[bg.value,primary.value,accent.value],perms=[[1,0,2],[2,0,1],[2,1,0],[1,2,0],[0,2,1],[0,1,2]],p=perms[shuffleIndex++%6];[bg.value,primary.value,accent.value]=p.map(i=>a[i]);render()};
+$("d192").onclick=()=>download(192);$("d512").onclick=()=>download(512);
+$("share").onclick=async()=>{try{let blob=await(await fetch(data(512))).blob(),file=new File([blob],"icon-512.png",{type:"image/png"});if(navigator.canShare?.({files:[file]}))await navigator.share({files:[file],title:"i-con mascot"});else download(512)}catch{download(512)}};
+[animal,bg,primary,accent,rounded].forEach(e=>e.addEventListener("input",render));render();
+</script></body></html>
